@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profiles, roles, and watch settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "role": { "type": "string" },
+        "favorites": { "type": "array" },
+        "watchHistory": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Anime": {
+      "title": "Anime",
+      "description": "Shows and movies stored in the catalog.",
+      "type": "object",
+      "properties": {
+        "animeId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "poster": { "type": "string" },
+        "banner": { "type": "string" },
+        "genres": { "type": "array" },
+        "rating": { "type": "string" },
+        "year": { "type": "string" },
+        "studio": { "type": "string" },
+        "status": { "type": "string" },
+        "trailer": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["animeId", "title", "genres", "rating", "year", "status"]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "An episode in an anime series.",
+      "type": "object",
+      "properties": {
+        "episodeId": { "type": "string" },
+        "animeId": { "type": "string" },
+        "episodeNumber": { "type": "string" },
+        "title": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "duration": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["episodeId", "animeId", "episodeNumber", "title", "videoUrl"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "User discussion on an anime.",
+      "type": "object",
+      "properties": {
+        "commentId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "animeId": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["commentId", "userId", "animeId", "message", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "System-wide messages shown to users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Secure storage of individual user metadata and preferences."
+    },
+    "/anime/{animeId}": {
+      "schema": "Anime",
+      "description": "Anime definitions and metadata."
+    },
+    "/episodes/{episodeId}": {
+      "schema": "Episode",
+      "description": "Episode lists mapped to specific anime IDs."
+    },
+    "/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Discussion feeds for anime shows."
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Broadcast banners and alerts."
+    }
+  }
+}

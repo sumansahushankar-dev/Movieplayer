@@ -1,0 +1,6 @@
+{
+  "name": "AnimeVerse",
+  "description": "Premium High-Definition Anime Streaming Platform featuring a custom video HUD player with theater modes, interactive Skip Intro, detailed analytical charts, and an administrative moderation panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

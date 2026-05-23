@@ -1,0 +1,89 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches("^[a-zA-Z0-9_\\-]+$");
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Collection: Users
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if userId != 'first_user_check' && isSignedIn() && request.auth.uid == userId && 
+                    (request.resource.data.role == 'user' || request.resource.data.role == 'admin') && 
+                    request.resource.data.keys().hasAll(['uid', 'name', 'email', 'role']) &&
+                    request.resource.data.keys().size() <= 10;
+      allow update: if userId != 'first_user_check' && (
+                      (isOwner(userId) && (
+                        // Only allow normal users to change name, avatar, favorites, watchHistory, continueWatching
+                        request.resource.data.role == resource.data.role && // Role remains immutable
+                        request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'avatar', 'favorites', 'watchHistory', 'continueWatching'])
+                      )) || isAdmin()
+                    );
+      allow delete: if userId != 'first_user_check' && isAdmin();
+    }
+
+    // Special verification document for bootstrapping first admin
+    match /users/first_user_check {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+                    request.resource.data.keys().hasAll(['uid', 'email', 'claimedAt']) &&
+                    request.resource.data.keys().size() == 3;
+      allow update, delete: if isAdmin();
+    }
+
+    // Collection: Anime
+    match /anime/{animeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection: Episodes
+    match /episodes/{episodeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection: Comments
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn() && 
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.message.size() > 0 && 
+                    request.resource.data.message.size() <= 1000;
+      allow update: if isSignedIn() && (
+                      // Can update message if author, or admin override
+                      (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message'])) ||
+                      isAdmin()
+                    );
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: Announcements
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
